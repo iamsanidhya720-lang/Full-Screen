@@ -3,524 +3,605 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dr. Paulami Patel - OBGYN Portfolio</title>
-    <!-- Load Tailwind CSS from CDN -->
+    <title>FullScreen | AI Study Focus Tool</title>
+    
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Configure Tailwind for custom colors and fonts -->
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Configuration -->
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
-                    colors: {
-                        'rose-50/30': 'rgba(255, 245, 247, 0.3)',
-                        'rose-500': '#f43f5e',
-                    },
                     fontFamily: {
-                        sans: ['Lato', 'sans-serif'],
-                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            900: '#0c4a6e',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
                     }
                 }
             }
         }
     </script>
+
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap');
-        
-        .font-serif { font-family: 'Playfair Display', serif; }
-        .font-sans { font-family: 'Lato', sans-serif; }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        .animate-fade-in {
-            animation: fadeIn 1s ease-out forwards;
+        /* Custom Styles for Canvas and Video Overlap */
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px; /* Optimal size for performance */
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            background-color: #1e293b;
         }
 
-        /* Styles for smooth testimonial transition (simulating React state) */
-        .testimonial-slide {
-            transition: opacity 0.7s ease-in-out, transform 0.7s ease-in-out;
+        video {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1); /* Mirror effect */
         }
-        .testimonial-slide.active {
-            opacity: 1;
-            transform: translate(0);
-            z-index: 10;
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform: scaleX(-1); /* Mirror match */
         }
-        .testimonial-slide.inactive {
-            opacity: 0;
-            transform: translateX(100px);
-            pointer-events: none;
-            z-index: 1;
+
+        /* Glassmorphism Cards */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .dark .glass-panel {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Focus Ring Animation */
+        .focus-ring {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
         }
     </style>
 </head>
-<body class="font-sans text-slate-700 bg-rose-50/30 min-h-screen selection:bg-rose-200">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300">
 
-    <!-- Navbar -->
-    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-transparent py-4">
-        <div class="container mx-auto px-6 flex justify-between items-center">
-            <a href="#" class="text-2xl font-serif font-bold text-rose-500 flex items-center gap-2">
-                <!-- Stethoscope Icon -->
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="M12 18v2"/><path d="M10 20h4"/><path d="M12 18a4 4 0 0 0 4-4v-4a4 4 0 0 0-8 0v4a4 4 0 0 0 4 4z"/></svg>
-                Dr. Paulami Patel
-            </a>
-            
-            <!-- Desktop Menu -->
-            <div class="hidden md:flex space-x-8 items-center font-medium text-slate-600">
-                <a href="#about" class="hover:text-rose-500 transition-colors">About</a>
-                <a href="#services" class="hover:text-rose-500 transition-colors">Services</a>
-                <a href="#blog" class="hover:text-rose-500 transition-colors">Education</a>
-                <a href="#social" class="hover:text-rose-500 transition-colors">Socials</a>
-                <a href="#contact" class="bg-rose-500 text-white px-6 py-2 rounded-full hover:bg-rose-600 transition-all shadow-lg hover:shadow-rose-200">
-                    Book Appointment
-                </a>
-            </div>
-
-            <!-- Mobile Toggle -->
-            <button id="mobile-menu-toggle" class="md:hidden text-slate-700">
-                <!-- Menu Icon -->
-                <svg id="menu-icon" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-                <!-- X Icon (will be shown via JS) -->
-                <svg id="x-icon" class="hidden" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-            </button>
-        </div>
-
-        <!-- Mobile Menu -->
-        <div id="mobile-menu" class="hidden md:hidden absolute top-full left-0 w-full bg-white shadow-lg py-4 flex flex-col items-center space-y-4">
-            <a href="#about" class="mobile-nav-link">About</a>
-            <a href="#services" class="mobile-nav-link">Services</a>
-            <a href="#blog" class="mobile-nav-link">Education</a>
-            <a href="#contact" class="text-rose-500 font-bold mobile-nav-link">Book Appointment</a>
-        </div>
-    </nav>
-
-    <!-- Hero Section -->
-    <section class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
-        <div class="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
-            <div class="order-2 md:order-1 animate-fade-in">
-                <span class="inline-block bg-rose-100 text-rose-600 px-4 py-1 rounded-full text-sm font-bold tracking-wide mb-4">
-                    OBSTETRICIAN & GYNECOLOGIST
-                </span>
-                <h1 class="text-4xl lg:text-6xl font-serif font-bold text-slate-800 leading-tight mb-6">
-                    Compassionate Care for <br/>
-                    <span class="text-rose-500 inline-block">Every Woman</span>
-                </h1>
-                <p class="text-lg text-slate-600 mb-8 max-w-md">
-                    Expert women's healthcare at Shree Sai Baba Multi-Speciality Hospital, Nashik. Dedicated to your journey from adolescence to motherhood and beyond.
-                </p>
-                <div class="flex gap-4">
-                    <a href="#contact" class="bg-rose-500 text-white px-8 py-3 rounded-full font-semibold hover:bg-rose-600 transition-all shadow-xl shadow-rose-200">
-                        Visit Clinic
-                    </a>
-                    <a href="https://www.instagram.com/dr.paulomi_patel/?hl=en" target="_blank" rel="noreferrer" class="flex items-center gap-2 border-2 border-slate-200 px-8 py-3 rounded-full font-semibold hover:border-rose-300 hover:text-rose-500 transition-all">
-                        <!-- Instagram Icon -->
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                        Follow
-                    </a>
-                </div>
-            </div>
-
-            <div class="order-1 md:order-2 relative flex justify-center">
-                <!-- Decorative Background blob -->
-                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-rose-200 rounded-full blur-3xl opacity-50 z-0"></div>
-                
-                <!-- Image Container -->
-                <div class="relative z-10 w-[300px] h-[380px] md:w-[350px] md:h-[450px]">
-                    <div class="absolute inset-0 border-2 border-rose-300 transform translate-x-4 translate-y-4 rounded-[2rem]"></div>
-                    <img 
-                        src="https://i.ibb.co/F4Lg8DpH/Screenshot-2025-12-03-195512.png" 
-                        alt="Dr. Paulami Patel" 
-                        class="w-full h-full object-cover rounded-[2rem] shadow-2xl relative z-10 bg-white"
-                        onerror="this.onerror=null; this.src='https://placehold.co/350x450/f43f5e/ffffff?text=Dr.+Patel+Photo'"
-                    />
-                    
-                    <!-- Floating Badge -->
-                    <div class="absolute -bottom-6 -left-6 bg-white p-4 rounded-xl shadow-xl z-20 flex items-center gap-3 animate-bounce">
-                        <div class="bg-green-100 p-2 rounded-full text-green-600">
-                            <!-- MapPin Icon -->
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                        </div>
-                        <div>
-                            <p class="text-xs text-slate-500 uppercase font-bold">Located In</p>
-                            <p class="font-serif font-bold text-slate-800">Nashik, MH</p>
-                        </div>
+    <!-- Header -->
+    <header class="fixed top-0 w-full z-50 glass-panel border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-brand-500/30">
+                        F
                     </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- About Section -->
-    <section id="about" class="py-20 bg-white relative">
-        <div class="container mx-auto px-6">
-            <div class="max-w-4xl mx-auto text-center">
-                <h2 class="text-3xl md:text-4xl font-serif font-bold text-slate-800 mb-8">About Dr. Paulami Patel</h2>
-                <div class="h-1 w-20 bg-rose-400 mx-auto mb-10"></div>
-                
-                <div class="bg-rose-50 p-8 md:p-12 rounded-3xl shadow-sm relative overflow-hidden">
-                    <div class="absolute -top-10 -right-10 w-40 h-40 bg-rose-100 rounded-full opacity-50"></div>
-                    <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-rose-100 rounded-full opacity-50"></div>
-                    
-                    <p class="text-lg md:text-xl text-slate-700 leading-relaxed relative z-10 font-medium">
-                        "Dr. Paulami Patel is a compassionate and dedicated Obstetrician-Gynecologist based in Nashik. With a focus on holistic women's health, she specializes in high-risk pregnancies, laparoscopic surgeries, and infertility treatments. Currently practicing at Shree Sai Baba Multi-Speciality Hospital, she combines medical expertise with a patient-centric approach. Her mission is to empower women through education and personalized care at every stage of life. Dr. Patel is known for her warm demeanor and commitment to evidence-based medicine."
-                    </p>
-                    
-                    <div class="mt-8 flex justify-center items-center gap-2 text-rose-500 font-bold font-serif italic">
-                        <span>Explore My Journey</span>
-                        <!-- ArrowRight Icon -->
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Social Media & Reels -->
-    <section id="social" class="py-20 bg-slate-50">
-        <div class="container mx-auto px-6">
-            <div class="flex flex-col md:flex-row justify-between items-end mb-12">
-                <div>
-                    <h2 class="text-3xl font-serif font-bold text-slate-800">Connect on Instagram</h2>
-                    <p class="text-slate-500 mt-2">Follow for daily health tips and updates</p>
-                </div>
-                <a 
-                    href="https://www.instagram.com/dr.paulomi_patel/?hl=en" 
-                    target="_blank" 
-                    rel="noreferrer"
-                    class="mt-4 md:mt-0 flex items-center gap-2 text-rose-500 font-bold hover:text-rose-600 transition-colors"
-                >
-                    <!-- Instagram Icon -->
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                    @dr.paulomi_patel
-                </a>
-            </div>
-
-            <div id="social-posts-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-                <!-- Posts will be injected here by JS -->
-            </div>
-        </div>
-    </section>
-
-    <!-- Services/Education Snippet -->
-    <section id="blog" class="py-20 bg-white">
-        <div class="container mx-auto px-6">
-            <h2 class="text-3xl font-serif font-bold text-slate-800 text-center mb-16">
-                Women's Health <span class="text-rose-500 italic">Education</span>
-            </h2>
-
-            <div id="blogs-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-                <!-- Blogs will be injected here by JS -->
-            </div>
-        </div>
-    </section>
-
-    <!-- Testimonial Carousel -->
-    <section class="py-20 bg-rose-500 relative overflow-hidden text-white">
-        <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
-             <div class="absolute top-10 left-10 text-9xl font-serif">"</div>
-             <div class="absolute bottom-10 right-10 text-9xl font-serif transform rotate-180">"</div>
-        </div>
-        
-        <div class="container mx-auto px-6 relative z-10">
-            <h2 class="text-center text-rose-100 font-bold tracking-wider uppercase mb-12">Patient Stories</h2>
-            
-            <div class="max-w-4xl mx-auto">
-                <div id="testimonials-carousel" class="relative min-h-[300px] flex items-center justify-center">
-                    <!-- Testimonials will be injected here by JS -->
-                </div>
-                
-                <div id="carousel-dots" class="flex justify-center gap-4 mt-8">
-                    <!-- Dots will be injected here by JS -->
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer / Contact -->
-    <footer id="contact" class="bg-slate-900 text-slate-300 py-16">
-        <div class="container mx-auto px-6">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
-                <div>
-                    <a href="#" class="text-2xl font-serif font-bold text-white mb-6 flex items-center gap-2">
-                        <!-- Stethoscope Icon -->
-                        <svg class="text-rose-500" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="M12 18v2"/><path d="M10 20h4"/><path d="M12 18a4 4 0 0 0 4-4v-4a4 4 0 0 0-8 0v4a4 4 0 0 0 4 4z"/></svg>
-                        Dr. Paulami Patel
-                    </a>
-                    <p class="mb-6">Dedicated to providing comprehensive healthcare for women in Nashik. Your health is our priority.</p>
-                </div>
-                
-                <div>
-                    <h4 class="text-white font-bold text-lg mb-6">Contact</h4>
-                    <ul class="space-y-4">
-                        <li class="flex items-start gap-3">
-                            <!-- MapPin Icon -->
-                            <svg class="text-rose-500 mt-1 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                            <span>Shree Sai Baba Multi-Speciality Hospital,<br/>Nashik, Maharashtra</span>
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <!-- Mail Icon -->
-                            <svg class="text-rose-500 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                            <span>contact@drpaulamipatel.com</span>
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <!-- Phone Icon -->
-                            <svg class="text-rose-500 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-3.67-3.67A19.5 19.5 0 0 1 3.07 4.18 2 2 0 0 1 5.07 2h3c.6 0 .94.84.48 1.48l-1.5 2.5a.9.9 0 0 0-.25 1.02c1.88 4.15 5.54 7.81 9.69 9.69a.9.9 0 0 0 1.02-.25l2.5-1.5c.64-.46 1.48-.12 1.48.48z"/></svg>
-                            <span>+91 98765 43210</span>
-                        </li>
-                    </ul>
+                    <span class="font-bold text-xl tracking-tight">FullScreen</span>
                 </div>
 
-                <div>
-                    <h4 class="text-white font-bold text-lg mb-6">Quick Links</h4>
-                    <ul class="space-y-2">
-                        <li><a href="#about" class="hover:text-rose-500 transition-colors">About Me</a></li>
-                        <li><a href="#services" class="hover:text-rose-500 transition-colors">Specialities</a></li>
-                        <li><a href="#blog" class="hover:text-rose-500 transition-colors">Health Blog</a></li>
-                        <li><a href="#contact" class="hover:text-rose-500 transition-colors">Book Appointment</a></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h4 class="text-white font-bold text-lg mb-6">Follow Us</h4>
-                    <div class="flex gap-4">
-                        <a href="https://www.instagram.com/dr.paulomi_patel/?hl=en" target="_blank" rel="noreferrer" class="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center hover:bg-rose-500 hover:text-white transition-all">
-                            <!-- Instagram Icon -->
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                        </a>
-                        <a href="#" class="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center hover:bg-rose-500 hover:text-white transition-all">
-                            <!-- MessageCircle Icon -->
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9.36 9.36 0 0 1 4 16.14 11.13 11.13 0 0 1 2 12c0-5.52 4.48-10 10-10s10 4.48 10 10-4.48 10-10 10c-.94 0-1.85-.14-2.7-.4Z"/></svg>
-                        </a>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="border-t border-slate-800 mt-12 pt-8 text-center text-sm">
-                <p>&copy; 2025 Dr. Paulami Patel. All rights reserved.</p>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        const DATA = {
-            testimonials: [
-                {
-                    id: 1,
-                    text: "Dr. Paulami is an angel in disguise. Her guidance during my high-risk pregnancy was exceptional. She explained everything with such patience and made our delivery at Shree Sai Baba Hospital a beautiful memory.",
-                    name: "Priya Sharma",
-                    type: "Maternity Patient"
-                },
-                {
-                    id: 2,
-                    text: "I was very nervous about my surgery, but Dr. Patel's calm demeanor and expertise put me at ease immediately. The care I received in Nashik was world-class. Highly recommended.",
-                    name: "Anjali Deshmukh",
-                    type: "Surgical Patient"
-                },
-                {
-                    id: 3,
-                    text: "She listens. That is the most important thing. She doesn't just treat the symptoms but educates you about your own body. A truly modern and compassionate doctor.",
-                    name: "Sneha Patil",
-                    type: "Consultation"
-                }
-            ],
-            socialPosts: [
-                {
-                    id: 1,
-                    link: "https://www.instagram.com/p/DKmaTMVpf-w/?hl=en&img_index=1",
-                    caption: "Empowering Women's Health",
-                    likes: "1.2k",
-                    image: "https://images.unsplash.com/photo-1576091160550-2187d80aeff2?auto=format&fit=crop&q=80&w=800"
-                },
-                {
-                    id: 2,
-                    link: "https://www.instagram.com/p/DJqxxKGM2gx/?hl=en",
-                    caption: "Patient Success Stories",
-                    likes: "984",
-                    image: "https://images.unsplash.com/photo-1581056771107-24ca5f033842?auto=format&fit=crop&q=80&w=800"
-                },
-                {
-                    id: 3,
-                    link: "https://www.instagram.com/p/DIjJEWHMQOi/?hl=en",
-                    caption: "Tips for Healthy Pregnancy",
-                    likes: "2.1k",
-                    image: "https://images.unsplash.com/photo-1537673156864-5d2572d0b28f?auto=format&fit=crop&q=80&w=800"
-                }
-            ],
-            blogs: [
-                {
-                    title: "Understanding PCOD/PCOS",
-                    snippet: "Lifestyle changes and medical management can help you regain control over your hormonal health.",
-                    tag: "Hormonal Health"
-                },
-                {
-                    title: "The Trimesters Explained",
-                    snippet: "A comprehensive guide on what to expect during each stage of your pregnancy journey.",
-                    tag: "Pregnancy"
-                },
-                {
-                    title: "Post-Partum Care",
-                    snippet: "Why mental and physical recovery after delivery is just as important as the birth itself.",
-                    tag: "Wellness"
-                }
-            ]
-        };
-
-        let activeTestimonial = 0;
-
-        // --- Utility Functions ---
-        function renderSocialPosts() {
-            const container = document.getElementById('social-posts-container');
-            container.innerHTML = DATA.socialPosts.map(post => `
-                <a 
-                    href="${post.link}" 
-                    target="_blank" 
-                    rel="noreferrer"
-                    class="group relative rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 aspect-square"
-                >
-                    <img 
-                        src="${post.image}" 
-                        alt="${post.caption}" 
-                        class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                        onerror="this.onerror=null; this.src='https://placehold.co/800x800/f43f5e/ffffff?text=Instagram+Post'"
-                    />
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-90 group-hover:opacity-100 transition-opacity">
-                        <div class="absolute bottom-0 left-0 p-6 w-full">
-                            <div class="flex justify-between items-center text-white mb-2">
-                                <!-- Instagram Icon -->
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-rose-400"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                                <span class="flex items-center gap-1 text-sm font-medium">
-                                    <!-- Heart Icon -->
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="white" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-                                    ${post.likes}
-                                </span>
-                            </div>
-                            <p class="text-white font-medium line-clamp-2">${post.caption}</p>
-                            <p class="text-rose-200 text-sm mt-2 font-bold">Watch Reel →</p>
-                        </div>
-                    </div>
-                </a>
-            `).join('');
-        }
-
-        function renderBlogs() {
-            const container = document.getElementById('blogs-container');
-            container.innerHTML = DATA.blogs.map(blog => `
-                <div class="bg-white border border-slate-100 rounded-2xl p-8 shadow-lg hover:-translate-y-2 transition-transform duration-300">
-                    <div class="w-12 h-12 bg-rose-100 rounded-full flex items-center justify-center text-rose-500 mb-6">
-                        <!-- Heart Icon -->
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-                    </div>
-                    <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">${blog.tag}</span>
-                    <h3 class="text-xl font-bold text-slate-800 mt-2 mb-3">${blog.title}</h3>
-                    <p class="text-slate-600 mb-6">${blog.snippet}</p>
-                    <button class="text-rose-500 font-bold text-sm flex items-center gap-2 hover:gap-3 transition-all">
-                        Read More 
-                        <!-- ArrowRight Icon -->
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                <!-- Controls -->
+                <div class="flex items-center gap-4">
+                    <button id="themeToggle" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                        <!-- Sun Icon -->
+                        <svg class="w-5 h-5 hidden dark:block text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        <!-- Moon Icon -->
+                        <svg class="w-5 h-5 block dark:hidden text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 24.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                    </button>
+                    <button id="startBtn" class="bg-brand-600 hover:bg-brand-500 text-white px-5 py-2 rounded-full font-medium transition-all shadow-lg shadow-brand-500/30 flex items-center gap-2">
+                        <span>Start Session</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </button>
                 </div>
-            `).join('');
-        }
+            </div>
+        </div>
+    </header>
 
-        function renderTestimonials() {
-            const carouselContainer = document.getElementById('testimonials-carousel');
-            const dotsContainer = document.getElementById('carousel-dots');
+    <!-- Main Content -->
+    <main class="pt-24 pb-12 px-4 container mx-auto flex flex-col items-center">
+        
+        <!-- Loading State -->
+        <div id="loader" class="hidden flex-col items-center justify-center my-8">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600 mb-4"></div>
+            <p class="text-slate-500 animate-pulse">Initializing AI Models...</p>
+        </div>
+
+        <!-- Video Dashboard Area -->
+        <div class="relative w-full max-w-5xl grid grid-cols-1 lg:grid-cols-3 gap-6">
             
-            carouselContainer.innerHTML = '';
-            dotsContainer.innerHTML = '';
+            <!-- Left Panel: Webcam Feed -->
+            <div class="lg:col-span-2 flex flex-col items-center">
+                <div class="video-container group">
+                    <video id="webcam" autoplay playsinline></video>
+                    <canvas id="output_canvas"></canvas>
+                    
+                    <!-- Overlay Feedback -->
+                    <div id="feedbackOverlay" class="absolute bottom-6 left-1/2 transform -translate-x-1/2 glass-panel px-6 py-2 rounded-full flex items-center gap-3 transition-all duration-300 opacity-0 scale-90">
+                        <span id="statusIcon" class="text-2xl">👀</span>
+                        <span id="statusText" class="font-semibold text-sm">Initializing...</span>
+                    </div>
 
-            DATA.testimonials.forEach((testimonial, index) => {
-                // Render Slide
-                const slide = document.createElement('div');
-                slide.className = `testimonial-slide w-full transition-all duration-700 ease-in-out transform ${index === activeTestimonial ? 'active' : 'inactive'}`;
-                slide.innerHTML = `
-                    <div class="text-center">
-                        <p class="text-2xl md:text-3xl font-serif leading-relaxed mb-8">
-                            ${testimonial.text}
-                        </p>
-                        <div class="flex flex-col items-center">
-                            <div class="w-16 h-1 bg-rose-300 mb-4"></div>
-                            <h4 class="text-xl font-bold">${testimonial.name}</h4>
-                            <p class="text-rose-200 text-sm">${testimonial.type}</p>
+                    <!-- Face Mesh Toggle (Optional UI) -->
+                    <div class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                         <span class="text-xs bg-black/50 text-white px-2 py-1 rounded">AI Tracking Active</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Stats & Controls -->
+            <div class="lg:col-span-1 space-y-6">
+                
+                <!-- Focus Score Card -->
+                <div class="glass-panel p-6 rounded-2xl shadow-sm">
+                    <h3 class="text-sm uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 mb-4">Focus Level</h3>
+                    <div class="flex items-center justify-between">
+                        <div class="relative w-24 h-24">
+                            <!-- Circular Progress -->
+                            <svg class="w-full h-full" viewBox="0 0 100 100">
+                                <circle class="text-slate-200 dark:text-slate-700 stroke-current" stroke-width="8" cx="50" cy="50" r="40" fill="transparent"></circle>
+                                <circle id="focusRing" class="text-brand-500 stroke-current focus-ring" stroke-width="8" stroke-linecap="round" cx="50" cy="50" r="40" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="0"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center flex-col">
+                                <span id="scoreValue" class="text-2xl font-bold">100</span>
+                                <span class="text-xs text-slate-400">%</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-3xl font-bold text-slate-800 dark:text-white" id="sessionTime">00:00</p>
+                            <p class="text-xs text-slate-500">Session Duration</p>
                         </div>
                     </div>
-                `;
-                carouselContainer.appendChild(slide);
+                </div>
 
-                // Render Dot
-                const dot = document.createElement('button');
-                dot.className = `w-3 h-3 rounded-full transition-all ${index === activeTestimonial ? 'bg-white w-8' : 'bg-rose-300 hover:bg-white'}`;
-                dot.onclick = () => {
-                    activeTestimonial = index;
-                    renderTestimonials(); // Re-render to update classes
-                    resetAutoSlide();
-                };
-                dotsContainer.appendChild(dot);
+                <!-- Live Metrics -->
+                <div class="glass-panel p-6 rounded-2xl shadow-sm">
+                    <h3 class="text-sm uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 mb-4">Real-time Analysis</h3>
+                    <div class="space-y-4">
+                        <!-- Metric 1 -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-600">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                </div>
+                                <div>
+                                    <p class="font-medium">Head Posture</p>
+                                    <p id="postureStatus" class="text-xs text-slate-500">Good</p>
+                                </div>
+                            </div>
+                            <div id="postureDot" class="w-3 h-3 rounded-full bg-green-500"></div>
+                        </div>
+                        
+                        <!-- Metric 2 -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg text-purple-600">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"></path></svg>
+                                </div>
+                                <div>
+                                    <p class="font-medium">Hands</p>
+                                    <p id="handStatus" class="text-xs text-slate-500">Not detected</p>
+                                </div>
+                            </div>
+                            <div id="handDot" class="w-3 h-3 rounded-full bg-slate-300"></div>
+                        </div>
+
+                        <!-- Metric 3 -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg text-orange-600">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                </div>
+                                <div>
+                                    <p class="font-medium">Distractions</p>
+                                    <p id="distractionCount" class="text-xs text-slate-500">0 events</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips Box -->
+                <div class="bg-brand-50 dark:bg-brand-900/20 border border-brand-100 dark:border-brand-800 p-4 rounded-xl">
+                    <p id="tipText" class="text-sm text-brand-800 dark:text-brand-200 italic">
+                        "Position your camera at eye level for the best accuracy."
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Logic Script -->
+    <script type="module">
+        import {
+            FaceLandmarker,
+            HandLandmarker,
+            FilesetResolver,
+            DrawingUtils
+        } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3";
+
+        // DOM Elements
+        const video = document.getElementById("webcam");
+        const canvas = document.getElementById("output_canvas");
+        const ctx = canvas.getContext("2d");
+        const startBtn = document.getElementById("startBtn");
+        const loader = document.getElementById("loader");
+        const statusText = document.getElementById("statusText");
+        const statusIcon = document.getElementById("statusIcon");
+        const feedbackOverlay = document.getElementById("feedbackOverlay");
+        const scoreValue = document.getElementById("scoreValue");
+        const focusRing = document.getElementById("focusRing");
+        const sessionTimeEl = document.getElementById("sessionTime");
+        const postureStatus = document.getElementById("postureStatus");
+        const postureDot = document.getElementById("postureDot");
+        const handStatus = document.getElementById("handStatus");
+        const handDot = document.getElementById("handDot");
+        const distractionCountEl = document.getElementById("distractionCount");
+
+        // State Variables
+        let faceLandmarker;
+        let handLandmarker;
+        let webcamRunning = false;
+        let lastVideoTime = -1;
+        let resultsFace = undefined;
+        let resultsHand = undefined;
+        let focusScore = 100;
+        let sessionStartTime = null;
+        let sessionTimer = null;
+        let distractionEvents = 0;
+        let isLookingAway = false;
+        let isSlouching = false;
+
+        // --- 1. AI Model Initialization ---
+        async function createModels() {
+            loader.classList.remove('hidden');
+            loader.classList.add('flex');
+            startBtn.disabled = true;
+            startBtn.innerText = "Loading AI...";
+
+            const vision = await FilesetResolver.forVisionTasks(
+                "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm"
+            );
+
+            faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+                baseOptions: {
+                    modelAssetPath: `https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task`,
+                    delegate: "GPU"
+                },
+                outputFaceBlendshapes: true,
+                runningMode: "VIDEO",
+                numFaces: 1
             });
+
+            handLandmarker = await HandLandmarker.createFromOptions(vision, {
+                baseOptions: {
+                    modelAssetPath: `https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task`,
+                    delegate: "GPU"
+                },
+                runningMode: "VIDEO",
+                numHands: 2
+            });
+
+            loader.classList.add('hidden');
+            loader.classList.remove('flex');
+            startBtn.disabled = false;
+            startBtn.innerText = "Start Session";
+            startBtn.addEventListener("click", enableCam);
         }
 
-        let autoSlideInterval;
-        function startAutoSlide() {
-            autoSlideInterval = setInterval(() => {
-                activeTestimonial = (activeTestimonial + 1) % DATA.testimonials.length;
-                renderTestimonials();
-            }, 5000);
-        }
-
-        function resetAutoSlide() {
-            clearInterval(autoSlideInterval);
-            startAutoSlide();
-        }
-
-        // --- Event Listeners and Setup ---
-
-        // Navbar Scroll Effect
-        window.addEventListener('scroll', () => {
-            const navbar = document.getElementById('navbar');
-            if (window.scrollY > 50) {
-                navbar.classList.remove('bg-transparent', 'py-4');
-                navbar.classList.add('bg-white', 'shadow-md', 'py-2');
-            } else {
-                navbar.classList.remove('bg-white', 'shadow-md', 'py-2');
-                navbar.classList.add('bg-transparent', 'py-4');
+        // --- 2. Webcam Handling ---
+        function enableCam() {
+            if (!faceLandmarker || !handLandmarker) {
+                console.log("Wait! Models not loaded yet.");
+                return;
             }
-        });
 
-        // Mobile Menu Toggle
-        const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
-        const mobileMenu = document.getElementById('mobile-menu');
-        const menuIcon = document.getElementById('menu-icon');
-        const xIcon = document.getElementById('x-icon');
+            if (webcamRunning === true) {
+                webcamRunning = false;
+                startBtn.innerText = "Start Session";
+                startBtn.classList.remove("bg-red-500", "hover:bg-red-600");
+                startBtn.classList.add("bg-brand-600", "hover:bg-brand-500");
+                
+                // Stop Stream
+                const stream = video.srcObject;
+                const tracks = stream.getTracks();
+                tracks.forEach(track => track.stop());
+                video.srcObject = null;
+                
+                // Stop Timer
+                clearInterval(sessionTimer);
+                return;
+            }
 
-        mobileMenuToggle.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
-            menuIcon.classList.toggle('hidden');
-            xIcon.classList.toggle('hidden');
-        });
+            webcamRunning = true;
+            startBtn.innerText = "Stop Session";
+            startBtn.classList.remove("bg-brand-600", "hover:bg-brand-500");
+            startBtn.classList.add("bg-red-500", "hover:bg-red-600");
 
-        // Close mobile menu on link click
-        document.querySelectorAll('.mobile-nav-link').forEach(link => {
-            link.addEventListener('click', () => {
-                mobileMenu.classList.add('hidden');
-                menuIcon.classList.remove('hidden');
-                xIcon.classList.add('hidden');
+            // Reset Session
+            focusScore = 100;
+            distractionEvents = 0;
+            updateDistractionUI();
+            sessionStartTime = Date.now();
+            sessionTimer = setInterval(updateTimer, 1000);
+
+            // Access Camera
+            const constraints = { video: true };
+            navigator.mediaDevices.getUserMedia(constraints).then((stream) => {
+                video.srcObject = stream;
+                video.addEventListener("loadeddata", predictWebcam);
             });
+        }
+
+        // --- 3. Prediction Loop ---
+        async function predictWebcam() {
+            // Resize canvas to match video
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            if (webcamRunning) {
+                let startTimeMs = performance.now();
+
+                // Process Face
+                if (lastVideoTime !== video.currentTime) {
+                    lastVideoTime = video.currentTime;
+                    resultsFace = faceLandmarker.detectForVideo(video, startTimeMs);
+                    resultsHand = handLandmarker.detectForVideo(video, startTimeMs);
+                }
+
+                // Clear canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // Analyze & Draw
+                analyzeFocus();
+                drawResults();
+
+                window.requestAnimationFrame(predictWebcam);
+            }
+        }
+
+        // --- 4. Logic & Analysis ---
+        function analyzeFocus() {
+            let status = "Focused";
+            let icon = "🎯";
+            let colorClass = "text-green-600";
+            let isUserPresent = false;
+
+            // Face Logic
+            if (resultsFace.faceLandmarks && resultsFace.faceLandmarks.length > 0) {
+                isUserPresent = true;
+                const landmarks = resultsFace.faceLandmarks[0];
+                
+                // Simple Head Pose Estimation (Nose Tip vs Ears)
+                // 1 = nose tip, 33 = left eye outer, 263 = right eye outer
+                const nose = landmarks[1];
+                const leftEye = landmarks[33];
+                const rightEye = landmarks[263];
+
+                // Calculate horizontal turn (Yaw approx)
+                const eyeMidpointX = (leftEye.x + rightEye.x) / 2;
+                const turnValue = nose.x - eyeMidpointX; // If large pos/neg, head is turned
+
+                // Calculate vertical tilt (Pitch approx)
+                // Compare nose Y to eye Y level
+                const eyeMidpointY = (leftEye.y + rightEye.y) / 2;
+                const tiltValue = nose.y - eyeMidpointY;
+
+                // Thresholds (tuned for mirrored webcam)
+                const YAW_THRESHOLD = 0.08; 
+                const PITCH_THRESHOLD_DOWN = 0.05; // Looking down/slouching
+                
+                if (Math.abs(turnValue) > YAW_THRESHOLD) {
+                    status = "Looking Away";
+                    icon = "👀";
+                    colorClass = "text-yellow-600";
+                    isLookingAway = true;
+                    decreaseScore(0.5);
+                } else if (tiltValue < -0.1) {
+                     // Looking up too much
+                    status = "Chin Up!";
+                    icon = "🤔";
+                    isLookingAway = true;
+                    decreaseScore(0.2);
+                } else {
+                    isLookingAway = false;
+                    increaseScore(0.1);
+                }
+
+                // Posture Check (Y position of nose)
+                if (nose.y > 0.8) {
+                    isSlouching = true;
+                    postureStatus.innerText = "Sit Up Straight";
+                    postureDot.classList.replace("bg-green-500", "bg-red-500");
+                    decreaseScore(0.3);
+                } else {
+                    isSlouching = false;
+                    postureStatus.innerText = "Good";
+                    postureDot.classList.replace("bg-red-500", "bg-green-500");
+                }
+
+            } else {
+                status = "User Absent";
+                icon = "👻";
+                colorClass = "text-red-600";
+                decreaseScore(1.0);
+            }
+
+            // Hand Logic
+            let activeHands = 0;
+            if (resultsHand.landmarks && resultsHand.landmarks.length > 0) {
+                activeHands = resultsHand.landmarks.length;
+                
+                // Check if hand is near face (Sleepy gesture)
+                let handNearFace = false;
+                if(isUserPresent) {
+                    const faceY = resultsFace.faceLandmarks[0][1].y; // nose y
+                    for (const hand of resultsHand.landmarks) {
+                        const wrist = hand[0];
+                        // If wrist is high up near nose level
+                        if (wrist.y < faceY + 0.2) {
+                            handNearFace = true;
+                        }
+                    }
+                }
+
+                if (handNearFace) {
+                    handStatus.innerText = "Hand on Face";
+                    handDot.classList.replace("bg-slate-300", "bg-yellow-500");
+                } else {
+                    handStatus.innerText = "Active (Writing/Typing)";
+                    handDot.classList.replace("bg-slate-300", "bg-green-500");
+                }
+            } else {
+                handStatus.innerText = "Not Detected";
+                handDot.classList.replace("bg-green-500", "bg-slate-300");
+                handDot.classList.replace("bg-yellow-500", "bg-slate-300");
+            }
+
+            // Update UI Feedback
+            if (status !== "Focused") {
+                showFeedback(status, icon);
+            } else {
+                hideFeedback();
+            }
+
+            updateFocusRing();
+        }
+
+        function decreaseScore(amount) {
+            focusScore = Math.max(0, focusScore - amount);
+            // Trigger distraction event logic
+            if (amount > 0.4 && Math.random() > 0.95) {
+                distractionEvents++;
+                updateDistractionUI();
+            }
+        }
+
+        function increaseScore(amount) {
+            focusScore = Math.min(100, focusScore + amount);
+        }
+
+        // --- 5. Visualization ---
+        function drawResults() {
+            const drawingUtils = new DrawingUtils(ctx);
+
+            // Draw Face
+            if (resultsFace.faceLandmarks) {
+                for (const landmarks of resultsFace.faceLandmarks) {
+                    drawingUtils.drawConnectors(
+                        landmarks,
+                        FaceLandmarker.FACE_LANDMARKS_TESSELATION,
+                        { color: "#C0C0C070", lineWidth: 1 }
+                    );
+                    drawingUtils.drawConnectors(
+                        landmarks,
+                        FaceLandmarker.FACE_LANDMARKS_RIGHT_EYE,
+                        { color: "#0ea5e9", lineWidth: 2 }
+                    );
+                    drawingUtils.drawConnectors(
+                        landmarks,
+                        FaceLandmarker.FACE_LANDMARKS_LEFT_EYE,
+                        { color: "#0ea5e9", lineWidth: 2 }
+                    );
+                }
+            }
+
+            // Draw Hands
+            if (resultsHand.landmarks) {
+                for (const landmarks of resultsHand.landmarks) {
+                    drawingUtils.drawConnectors(
+                        landmarks,
+                        HandLandmarker.HAND_CONNECTIONS,
+                        { color: "#f43f5e", lineWidth: 3 }
+                    );
+                    drawingUtils.drawLandmarks(landmarks, {
+                        color: "#ffffff",
+                        lineWidth: 1,
+                        radius: 3
+                    });
+                }
+            }
+        }
+
+        // --- 6. UI Helpers ---
+        function updateFocusRing() {
+            scoreValue.innerText = Math.round(focusScore);
+            
+            // Calculate stroke dash offset
+            // Circumference is ~251.2
+            const max = 251.2;
+            const offset = max - (focusScore / 100) * max;
+            focusRing.style.strokeDashoffset = offset;
+
+            // Color change based on score
+            if (focusScore > 80) focusRing.classList.replace("text-red-500", "text-brand-500");
+            else if (focusScore > 50) {
+                focusRing.classList.replace("text-brand-500", "text-yellow-500");
+                focusRing.classList.replace("text-red-500", "text-yellow-500");
+            }
+            else {
+                focusRing.classList.replace("text-brand-500", "text-red-500");
+                focusRing.classList.replace("text-yellow-500", "text-red-500");
+            }
+        }
+
+        function updateTimer() {
+            const now = Date.now();
+            const diff = Math.floor((now - sessionStartTime) / 1000);
+            const min = String(Math.floor(diff / 60)).padStart(2, '0');
+            const sec = String(diff % 60).padStart(2, '0');
+            sessionTimeEl.innerText = `${min}:${sec}`;
+        }
+
+        function updateDistractionUI() {
+            distractionCountEl.innerText = `${distractionEvents} events`;
+        }
+
+        function showFeedback(text, icon) {
+            statusText.innerText = text;
+            statusIcon.innerText = icon;
+            feedbackOverlay.classList.remove("opacity-0", "scale-90");
+            feedbackOverlay.classList.add("opacity-100", "scale-100");
+        }
+
+        function hideFeedback() {
+            feedbackOverlay.classList.remove("opacity-100", "scale-100");
+            feedbackOverlay.classList.add("opacity-0", "scale-90");
+        }
+
+        // Dark Mode Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
         });
 
-        // Initial rendering on page load
-        window.onload = () => {
-            renderSocialPosts();
-            renderBlogs();
-            renderTestimonials();
-            startAutoSlide();
-        };
+        // Initialize
+        createModels();
 
     </script>
-
 </body>
 </html>
